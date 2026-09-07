@@ -1,0 +1,96 @@
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_templates_suffix: .jinja
+_envops:
+  keep_trailing_newline: true
+  undefined: jinja2.StrictUndefined
+_exclude:
+  - .vscode
+  - "{% if workflow != 'gitflow' %}.github/workflows/dev_pr.yml{% else %}__never__{% endif %}"
+  - "{% if workflow != 'gitflow' %}.github/workflows/sync_main_to_dev.yml{% else %}__never__{% endif %}"
+  - "{% if workflow != 'trunk' %}.github/workflows/main_push.yml{% else %}__never__{% endif %}"
+  - "{% if workflow != 'gitflow' %}dev_workflow_gitflow.rst{% else %}__never__{% endif %}"
+  - "{% if workflow != 'github_flow' %}dev_workflow_github_flow.rst{% else %}__never__{% endif %}"
+  - "{% if workflow != 'trunk' %}dev_workflow_trunk.rst{% else %}__never__{% endif %}"
+
+project_name:
+  type: str
+  help: Repository and distribution name
+  default: package-name
+  validator: >-
+    {% if not (project_name | regex_search('^[A-Za-z][A-Za-z0-9_-]*$')) %}
+    Use letters, numbers, hyphens, and underscores; start with a letter.
+    {% endif %}
+
+project_description:
+  type: str
+  help: Short project description
+  default: A Python project with modern CI/CD setup
+
+github_owner:
+  type: str
+  help: GitHub account or organization that owns the repository
+  default: j-moralejo-pinas
+
+author_name:
+  type: str
+  help: Author or maintainer name
+  default: Javier Moralejo Piñas
+
+author_email:
+  type: str
+  help: Author or maintainer email
+  default: j.moralejo.pinas@gmail.com
+
+python_min_version:
+  type: str
+  help: Minimum supported Python version
+  default: "3.13"
+  validator: >-
+    {% if not (python_min_version | regex_search('^[0-9]+\\.[0-9]+$')) %}
+    Use a Python version in X.Y format, for example 3.13.
+    {% endif %}
+
+python_max_version:
+  type: str
+  help: Optional exclusive maximum Python version
+  default: ""
+  validator: >-
+    {% if python_max_version and not (python_max_version | regex_search('^[0-9]+\\.[0-9]+$')) %}
+    Use a Python version in X.Y format, for example 3.14.
+    {% endif %}
+
+repo_topics:
+  type: yaml
+  help: Repository topics
+  default:
+    - python
+    - automation
+
+workflow:
+  type: str
+  help: Development workflow
+  choices:
+    - gitflow
+    - github_flow
+    - trunk
+  default: github_flow
+
+ci_cd_ref:
+  type: str
+  help: ci-cd-python Git ref used by generated workflows; repository setup resolves the current release automatically
+  default: main
+
+package_name:
+  type: str
+  when: false
+  default: "{{ project_name | lower | replace('-', '_') }}"
+
+repository_url:
+  type: str
+  when: false
+  default: "https://github.com/{{ github_owner }}/{{ project_name }}"
+
+_message_after_copy: |
+  Project {{ project_name }} was generated.
+  To update it later, run: copier update
