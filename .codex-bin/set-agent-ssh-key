@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Encrypt a named agent SSH private key in the project SOPS file."""
+
+# SOPS is selected from the development PATH.
+# ruff: noqa: S603, S607
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--force", action="store_true", help="replace the existing key")
+parser.add_argument("name", help="key name (letters, digits, underscores and hyphens)")
+parser.add_argument("key_file", type=Path, help="path to the SSH private key")
+args = parser.parse_args()
+if not re.fullmatch(r"[A-Za-z0-9_-]+", args.name):
+    parser.error("key name must contain only letters, digits, underscores or hyphens")
+root = Path(__file__).resolve().parent.parent
+secrets = root / "secrets/project.sops.json"
+try:
+    key = args.key_file.read_text(encoding="utf-8")
+    if not re.match(r"-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----", key):
+        sys.exit("Expected a PEM or OpenSSH private key file.")
+    validation = subprocess.run(
+        ["ssh-keygen", "-y", "-P", "", "-f", "/dev/stdin"],
+        input=key.encode(),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    if validation.returncode:
+        sys.exit("Expected a valid SSH private key without a passphrase.")
+    result = subprocess.run(
+        ["sops", "decrypt", "--output-type", "json", str(secrets)],
+        capture_output=True,
+        check=True,
+    )
+    document = json.loads(result.stdout)
+    keys = document.get("agent_ssh_keys", {})
+    if not isinstance(keys, dict):
+        sys.exit("The agent_ssh_keys section must be an object.")
+    if args.name in keys and not args.force:
+        sys.exit("The SSH key already exists; use --force to replace it.")
+    keys[args.name] = key
+    fd, tmp = tempfile.mkstemp(prefix=".set-agent-ssh-key.", dir=secrets.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream, secrets.open("rb") as original:
+            shutil.copyfileobj(original, stream)
+        subprocess.run(
+            ["sops", "set", "--value-stdin", tmp, '["agent_ssh_keys"]'],
+            input=json.dumps(keys).encode(),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+        Path(tmp).replace(secrets)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+    sys.stdout.write("Encrypted agent SSH key updated.\n")
+except OSError, ValueError, subprocess.CalledProcessError:
+    sys.exit("Could not encrypt the SSH key; check the key file and SOPS identity.")

@@ -8,3 +8,7 @@ if [ "$TERM_PROGRAM" != "vscode" ]; then
     source .venv/bin/activate
   fi
 fi
+
+# Use the project Codex wrapper and its dedicated SOPS identity.
+PATH_add .codex-bin
+export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/$(basename "$PWD").key"

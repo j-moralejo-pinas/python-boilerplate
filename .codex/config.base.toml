@@ -1,0 +1,116 @@
+# Base configuration. Generate config.toml with generate-codex-config.
+default_permissions = "project"
+approval_policy = "on-request"
+
+[features]
+network_proxy = true
+
+[shell_environment_policy]
+inherit = "all"
+
+[shell_environment_policy.set]
+# Git isolation for Codex shell commands. The generator supplies the helper path.
+GIT_CONFIG_GLOBAL = "/dev/null"
+GIT_CONFIG_SYSTEM = "/dev/null"
+GIT_TERMINAL_PROMPT = "0"
+GIT_SSH_COMMAND = "false"
+SSH_AUTH_SOCK = ""
+GIT_CONFIG_COUNT = "5"
+GIT_CONFIG_KEY_0 = "credential.helper"
+GIT_CONFIG_VALUE_0 = ""
+GIT_CONFIG_KEY_1 = "credential.helper"
+GIT_CONFIG_KEY_2 = "protocol.ssh.allow"
+GIT_CONFIG_VALUE_2 = "never"
+GIT_CONFIG_KEY_3 = "url.https://github.com/.insteadOf"
+GIT_CONFIG_VALUE_3 = "git@github.com:"
+GIT_CONFIG_KEY_4 = "url.https://github.com/.insteadOf"
+GIT_CONFIG_VALUE_4 = "ssh://git@github.com/"
+
+[permissions.project]
+extends = ":workspace"
+
+[permissions.project.filesystem]
+":root" = "deny"
+":minimal" = "read"
+
+# Additional system paths
+"/opt" = "read"
+"/sys" = "read"
+
+# NixOS profiles and runtime
+"/nix/var/nix/profiles" = "read"
+"/nix/var/nix/db" = "read"
+"/run/wrappers/bin" = "read"
+"~/.nix-profile" = "read"
+"~/.local/state/nix/profiles" = "read"
+
+# User-installed executables and runtimes
+"~/.local/bin" = "read"
+"~/.local/lib" = "read"
+"~/.local/share/pipx" = "read"
+"~/.local/share/uv" = "read"
+"~/.local/share/mise" = "read"
+"~/.cargo/bin" = "read"
+"~/.rustup" = "read"
+"~/.nvm" = "read"
+"~/.pyenv" = "read"
+"~/.volta" = "read"
+"~/.asdf" = "read"
+"~/.dotnet" = "read"
+"~/go/bin" = "read"
+
+# Shell initialization
+"~/.zshenv" = "read"
+"~/.zshrc" = "read"
+"~/.zprofile" = "read"
+"~/.bashrc" = "read"
+"~/.bash_profile" = "read"
+"~/.profile" = "read"
+"~/.oh-my-zsh" = "read"
+"~/.p10k.zsh" = "read"
+
+# Development tool configuration
+"~/.config/nix" = "read"
+"~/.config/direnv" = "read"
+"~/.config/zsh" = "read"
+"~/.config/uv" = "read"
+
+# Development caches
+"~/.cache/nix" = "write"
+"~/.cache/uv" = "write"
+"~/.cache/pip" = "write"
+"~/.cache/pre-commit" = "write"
+"~/.cache/direnv" = "write"
+"~/.npm" = "write"
+
+# Existing explicit protections
+"~/.config/sops/age" = "deny"
+"~/.ssh" = "deny"
+"~/.codex/auth.json" = "deny"
+
+# FIx to a bug in Codex VSCode extension
+"~/.vscode/extensions" = "read"
+"~/.vscode-server/extensions" = "read"
+
+"/.host-etc" = "read"
+
+[permissions.project.filesystem.":workspace_roots"]
+".secrets" = "deny"
+"secrets" = "deny"
+".codex/config.tom?" = "deny"
+"*/.codex/config.tom?" = "deny"
+".codex/.config.toml.*" = "deny"
+"*/.codex/.config.toml.*" = "deny"
+".git" = "write"
+
+[permissions.project.network]
+enabled = true
+
+[permissions.project.network.domains]
+"github.com" = "allow"
+"*.github.com" = "allow"
+"*.githubusercontent.com" = "allow"
+"pypi.org" = "allow"
+"files.pythonhosted.org" = "allow"
+"registry.npmjs.org" = "allow"
+"cache.nixos.org" = "allow"

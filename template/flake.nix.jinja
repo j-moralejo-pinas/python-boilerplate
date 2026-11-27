@@ -17,6 +17,9 @@
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
           uv
+          sops
+          age
+          openssh
           gnumake
           gh
           jq

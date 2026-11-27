@@ -2,3 +2,16 @@ template/.copier-answers.yml
 .direnv/
 .venv/
 .vscode/
+
+# Project credentials and generated Codex state
+/.secrets/
+/secrets/*
+!/secrets/project.sops.json
+/.codex/config.toml
+/.codex/.config.toml.*
+/.codex/agent-ssh.sock
+/.codex/agent-ssh.pid
+/.codex/agent-ssh.lock
+
+__pycache__/
+*.pyc
