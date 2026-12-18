@@ -111,3 +111,25 @@ start and stop its isolated agent with ``.codex-bin/agent-ssh start`` and
 while running; Git itself is restricted to HTTPS and the GitHub credential
 helper only responds to github.com. Run ``codex`` from the direnv-enabled
 project root to use the wrapper.
+
+Optional agent workflows
+------------------------
+
+Agent skills in ``.agents/skills`` cover performance profiling, tracked
+performance experiments, Tailscale SSH, Vast.ai provisioning, and remote jobs.
+Profiling requires ``py-spy`` and process-inspection permissions. The included
+Codex rules allow ``py-spy`` and ``nix develop``; review them for your project.
+
+For remote access, configure verified SSH host keys and the project SSH agent.
+The sandbox network allowlist in ``.codex/config.base.toml`` includes Vast.ai
+and hosts under ``tailaf47ac.ts.net``, and enables the network settings for
+direct SSH. Add other hosts as needed and regenerate the config after changes.
+See the skills for connection and remote job procedures.
+
+The Vast.ai helper requires the separately installed ``vastai`` Python package,
+``VAST_API_KEY``, and explicit offer, image, disk, and price options. Run
+``python scripts/provision_vast.py --help``. It records local state and retains
+failed instances unless explicitly instructed to destroy them. Review the
+provisioning skill, including host-key verification and interrupted launches,
+before renting instances. Optional bootstrap secrets are passed over SSH stdin
+only after the remote Git/proxy check succeeds.

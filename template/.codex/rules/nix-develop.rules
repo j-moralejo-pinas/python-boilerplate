@@ -1,0 +1,10 @@
+prefix_rule(
+    pattern = ["nix", "develop"],
+    decision = "allow",
+    justification = "Allow commands in the Nix development environment.",
+    match = [
+        "nix develop --impure --command .venv/bin/py-spy record -- python train.py",
+        "nix develop --command python --version",
+    ],
+    not_match = ["nix build"],
+)

@@ -93,6 +93,10 @@ extends = ":workspace"
 "~/.vscode-server/extensions" = "read"
 
 "/.host-etc" = "read"
+"~/.codex/attachments" = "read"
+
+# Nix development environments
+"/nix/var/nix/daemon-socket" = "read"
 
 [permissions.project.filesystem.":workspace_roots"]
 ".secrets" = "deny"
@@ -105,12 +109,31 @@ extends = ":workspace"
 
 [permissions.project.network]
 enabled = true
+# Direct SSH and remote provisioning
+enable_socks5 = true
+transparent_tcp = true
+mode = "full"
+allow_local_binding = true
 
 [permissions.project.network.domains]
 "github.com" = "allow"
-"*.github.com" = "allow"
-"*.githubusercontent.com" = "allow"
+"**.github.com" = "allow"
+"**.githubusercontent.com" = "allow"
+"**.githubassets.com" = "allow"
+"ghcr.io" = "allow"
 "pypi.org" = "allow"
-"files.pythonhosted.org" = "allow"
+"**.pythonhosted.org" = "allow"
+"docs.python.org" = "allow"
+"docs.astral.sh" = "allow"
+"**.readthedocs.io" = "allow"
 "registry.npmjs.org" = "allow"
-"cache.nixos.org" = "allow"
+
+# Tailscale hosts
+"*.tailaf47ac.ts.net" = "allow"
+
+# Vast.ai
+"console.vast.ai" = "allow"
+"**.vast.ai" = "allow"
+"**.nixos.org" = "allow"
+"**.nix.dev" = "allow"
+"**.cachix.org" = "allow"

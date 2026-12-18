@@ -28,6 +28,9 @@ def fail(message: str) -> NoReturn:
 def main() -> None:
     """Merge the base configuration and agent environment atomically."""
     try:
+        os.environ.setdefault(
+            "SOPS_AGE_KEY_FILE", str(Path.home() / ".config/sops/age" / f"{ROOT.name}.key")
+        )
         base = BASE.read_text(encoding="utf-8")
         parsed = tomllib.loads(base)
         static = parsed.get("shell_environment_policy", {}).get("set")

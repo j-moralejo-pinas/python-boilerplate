@@ -1,0 +1,7 @@
+prefix_rule(
+    pattern = [["py-spy", ".venv/bin/py-spy"]],
+    decision = "allow",
+    justification = "Allow Python profiling with process inspection.",
+    match = ["py-spy record -o profile.raw -- python -m example", ".venv/bin/py-spy record -o profile.raw -- python -m example"],
+    not_match = ["python -m example"],
+)

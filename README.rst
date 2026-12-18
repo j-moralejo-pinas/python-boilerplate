@@ -69,3 +69,12 @@ start and stop its isolated agent with ``.codex-bin/agent-ssh start`` and
 while running; Git itself is restricted to HTTPS and the GitHub credential
 helper only responds to github.com. Run ``codex`` from the direnv-enabled
 project root to use the wrapper.
+
+Agent remote access
+-------------------
+
+Generated projects include optional agent skills for Tailscale SSH and Vast.ai
+provisioning. Configure the destination, verified SSH host keys, credentials,
+and any additional network permissions for your environment before using them.
+Vast.ai instance selection and bootstrap are project-specific; the skill guides
+that workflow without imposing a machine type or installing a provisioner.
